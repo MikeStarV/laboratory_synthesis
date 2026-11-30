@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{% block title %}Лабораторные синтезы{% endblock %}</title>
-    <link rel="stylesheet" href="/laboratory_syntheses/static/laboratory_syntheses.css?v=audit-20261018">
+    <link rel="stylesheet" href="/laboratory_syntheses/static/laboratory_syntheses.css?v=lab4-settings">
     {% if laboratory_syntheses_api_enabled %}
     <script src="/laboratory_syntheses/static/laboratory_syntheses.js?v=audit-20261018" defer></script>
     {% endif %}
@@ -13,6 +13,13 @@
     <main class="app-screen">
         {% block content %}{% endblock %}
     </main>
+    <details class="synthesis-settings">
+        <summary aria-label="Настройки" title="Настройки">⚙</summary>
+        <div class="synthesis-settings-panel">
+            <h2>Настройки</h2>
+            <a href="/laboratory_syntheses">Сбросить фильтр длительности</a>
+        </div>
+    </details>
     <nav class="bottom-nav" aria-label="Основная навигация">
         <a href="/laboratory_syntheses/feed" class="nav-item {% if laboratory_syntheses_active_page == 'feed' %}active{% endif %}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 6 3 8a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l3-8z"/></svg><span>Лента</span>
