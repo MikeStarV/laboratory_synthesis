@@ -249,9 +249,9 @@ async def laboratory_syntheses_save_draft(
     session: LaboratorySynthesesSession,
     author: LaboratorySynthesisAuthor,
     storage: LaboratorySynthesisStorage,
-    laboratory_synthesis_name: Annotated[str, Form(min_length=1, max_length=120)],
-    laboratory_synthesis_image: Annotated[UploadFile, File()],
     laboratory_synthesis_video: Annotated[UploadFile, File()],
+    laboratory_synthesis_image: Annotated[UploadFile, File()],
+    laboratory_synthesis_name: Annotated[str, Form(min_length=1, max_length=120)],
 ):
     form = await request.form()
     allowed = set(LaboratorySynthesisDraftInput.model_fields) | {
