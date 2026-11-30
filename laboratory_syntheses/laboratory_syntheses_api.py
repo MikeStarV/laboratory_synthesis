@@ -17,7 +17,10 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 from redis.exceptions import RedisError
-from .laboratory_syntheses_config import laboratory_syntheses_settings as settings
+from .laboratory_syntheses_config import (
+    LABORATORY_SYNTHESES_DIRECTORY,
+    laboratory_syntheses_settings as settings,
+)
 
 from .laboratory_syntheses_current_user import (
     LaboratorySynthesisCurrentUser, get_laboratory_synthesis_current_user,
@@ -38,6 +41,10 @@ from .laboratory_syntheses_storage import (
     laboratory_synthesis_object_url, read_laboratory_synthesis_upload,
 )
 
+
+ROTATE_SESSION_SCRIPT = (LABORATORY_SYNTHESES_DIRECTORY / "rotate_session.lua").read_text(
+    encoding="utf-8",
+)
 
 laboratory_syntheses_api = APIRouter(
     prefix="/api/laboratory_syntheses", tags=["Лабораторные синтезы"],
@@ -263,9 +270,9 @@ async def laboratory_syntheses_save_draft(
     session: LaboratorySynthesesSession,
     author: LaboratorySynthesisAuthor,
     storage: LaboratorySynthesisStorage,
-    laboratory_synthesis_name: Annotated[str, Form(min_length=1, max_length=120)],
-    laboratory_synthesis_image: Annotated[UploadFile, File()],
     laboratory_synthesis_video: Annotated[UploadFile, File()],
+    laboratory_synthesis_image: Annotated[UploadFile, File()],
+    laboratory_synthesis_name: Annotated[str, Form(min_length=1, max_length=120)],
 ):
     """Создать свой черновик с фото и видео в MinIO. Автор, статус и даты назначаются сервером."""
     form = await request.form()
@@ -482,14 +489,16 @@ async def laboratory_synthesis_users_login(
         raise HTTPException(401, "Неверное имя пользователя или пароль")
     session_id = secrets.token_urlsafe(32)
     try:
-        # Единая транзакция: прежняя сессия этого браузера перестаёт действовать.
-        async with redis.pipeline(transaction=True) as pipe:
-            old = request.cookies.get("session_id")
-            if old and len(old) <= 128:
-                pipe.delete(f"session:{old}")
-            pipe.setex(f"session:{session_id}", settings.SESSION_TTL_SECONDS,
-                       user.laboratory_synthesis_user_id)
-            await pipe.execute()
+        keys = [f"session:{session_id}"]
+        old_session_id = request.cookies.get("session_id")
+        if old_session_id and len(old_session_id) <= 128 and old_session_id != session_id:
+            keys.append(f"session:{old_session_id}")
+        created = await redis.eval(
+            ROTATE_SESSION_SCRIPT, len(keys), *keys, settings.SESSION_TTL_SECONDS,
+            user.laboratory_synthesis_user_id,
+        )
+        if not created:
+            raise HTTPException(503, "Не удалось создать сессию. Повторите вход.")
     except RedisError as error:
         raise HTTPException(503, "Хранилище сессий временно недоступно") from error
     response.set_cookie("session_id", session_id,
