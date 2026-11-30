@@ -16,6 +16,16 @@ button, input, textarea { font: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid #FF5E22; outline-offset: 3px; }
 .app-screen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+.app-screen :is(h1, h2, h3), .synthesis-settings h2 { color: #fff; }
+.synthesis-settings { position: fixed; z-index: 15;
+    top: max(1rem, calc((100dvh - 52.75rem) / 2 + 1rem));
+    right: max(1rem, calc((100vw - var(--app-width)) / 2 + 1rem)); }
+.synthesis-settings summary { display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+    list-style: none; cursor: pointer; border-radius: 50%; color: #fff; background: #292929; }
+.synthesis-settings summary::-webkit-details-marker { display: none; }
+.synthesis-settings-panel { position: absolute; right: 0; top: 3rem; width: min(15rem, calc(100vw - 2rem));
+    padding: .9rem; border: 1px solid #555; border-radius: .75rem; background: #292929; }
+.synthesis-settings-panel h2 { margin-bottom: .5rem; font-size: 1rem; }
 .page-feed .app-screen { overflow: hidden; }
 .catalog-screen, .draft-screen { padding: 1.25rem 1rem 1.5rem; }
 .screen-heading { margin-bottom: 1.2rem; }
