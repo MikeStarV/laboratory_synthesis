@@ -15,7 +15,7 @@
 | 9 | POST | `/api/laboratory_synthesis_users/login` | Заглушка аутентификации для ЛР4 | 501 |
 | 10 | POST | `/api/laboratory_synthesis_users/logout` | Заглушка деавторизации для ЛР4 | 501 |
 
-Лента имеет два URL, но один обработчик и считается одним из **10 методов**. В коллекции Postman `laboratory_syntheses/laboratory_syntheses_lab3.postman_collection.json` она представлена одним запросом. Для конкретной карточки замените `/feed` на `/feed/{id}`, для следующей добавьте `?next=true`.
+Лента имеет два URL, но один обработчик и считается одним из **10 методов**. В [коллекции Postman](laboratory_syntheses/laboratory_syntheses_lab3.postman_collection.json) для неё есть два готовых запроса: первая карточка и следующая по ID. Выполните пункты 01–08 по порядку, включая оба запроса ленты. Создание и публикация сохраняют ID синтеза для лайка и удаления, а первый запрос ленты сохраняет ID для `?next=true`. В запросе добавления сначала выберите видео и фото, затем заполните название. Пункты 09–10 показывают заглушки входа и выхода (HTTP 501).
 
 Сначала POST создаёт черновик с тремя полями `multipart/form-data`: `laboratory_synthesis_name`, `laboratory_synthesis_image` (JPEG/PNG/WebP), `laboratory_synthesis_video` (MP4/WebM). Затем GET `/draft` возвращает черновик, а PUT `/draft/publication` принимает только `laboratory_synthesis_description`, `laboratory_synthesis_duration_minutes` и `laboratory_synthesis_temperature_celsius` в JSON. ID, автор, статус, даты и ключи файлов назначает сервер. Повторный POST при наличии черновика возвращает 409; повторный PUT после публикации тоже возвращает 409. Файлы сохраняются в MinIO, ключи и ссылки — в PostgreSQL. Автор ЛР3 фиксирован через singleton как пользователь 1; полноценные вход и выход относятся к ЛР4.
 
